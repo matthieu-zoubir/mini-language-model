@@ -1,0 +1,11 @@
+# Core (no pretrained model is downloaded by any of these)
+torch>=2.1
+tokenizers>=0.15
+numpy>=1.24
+pandas>=2.0
+# Notebook plots and tests
+matplotlib>=3.7
+pytest>=7.4
+# Optional: RAM report in check_environment.py
+psutil>=5.9
+# Optional, audit only (language sample, never part of the model): pip install langid

@@ -1,0 +1,28 @@
+# Data, checkpoints and logs never go to GitHub (competition data, large files)
+data/raw/*
+data/processed/*
+checkpoints/*
+logs/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!checkpoints/.gitkeep
+!logs/.gitkeep
+*.csv
+*.parquet
+*.npy
+*.bin
+*.pt
+*.pth
+*.safetensors
+*.zip
+
+# Python / tools
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/

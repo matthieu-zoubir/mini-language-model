@@ -1,0 +1,17 @@
+{
+  "input": "/Users/matthieujault/Desktop/mini-language-model-main/data/processed/corpus_clean.csv",
+  "text_column": "text",
+  "texts_used": 701252,
+  "vocab_size_requested": 16000,
+  "vocab_size": 16000,
+  "min_frequency": 2,
+  "special_tokens": {
+    "[PAD]": 0,
+    "[UNK]": 1,
+    "[CLS]": 2,
+    "[SEP]": 3,
+    "[MASK]": 4
+  },
+  "seconds": 23.4,
+  "tokenizer_sha256": "979296cd44d1d9a63bbc9b9ad2ad123f0d56e1415da4d6ba2cb97eddf6b32f55"
+}
