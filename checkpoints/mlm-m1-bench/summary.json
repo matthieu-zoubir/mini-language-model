@@ -1,0 +1,16 @@
+{
+  "stop_reason": "epochs done",
+  "epoch": 1,
+  "batch_in_epoch": 0,
+  "global_step": 29,
+  "tokens_seen": 3716903,
+  "best_val_loss": 9.333905264937421,
+  "elapsed_sec": 172.2067370414734,
+  "max_tokens_per_batch": 8192,
+  "grad_accum": 16,
+  "total_steps": 29,
+  "val_loss": 9.333905264937421,
+  "val_ppl": 11315.234300657406,
+  "val_acc": 0.01955672692201182,
+  "val_masked_tokens": 104721
+}

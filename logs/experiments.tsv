@@ -1,0 +1,2 @@
+run	mode	loss	frozen	best_epoch	ccc_valence	ccc_arousal	ccc_mean
+weak-nrc-frozen-v1	transformer	mse	True	0	0.4541	0.5551	0.5046

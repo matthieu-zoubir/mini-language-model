@@ -1,0 +1,10 @@
+{
+  "run": "weak-nrc-frozen-v1",
+  "mode": "transformer",
+  "loss": "mse",
+  "frozen": true,
+  "best_epoch": 0,
+  "ccc_valence": 0.4541,
+  "ccc_arousal": 0.5551,
+  "ccc_mean": 0.5046
+}

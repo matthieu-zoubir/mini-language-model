@@ -1,0 +1,80 @@
+{
+  "model_config": {
+    "vocab_size": 16000,
+    "max_seq_len": 256,
+    "hidden_dim": 192,
+    "num_layers": 4,
+    "num_heads": 3,
+    "ffn_dim": 576,
+    "dropout": 0.1,
+    "attention_dropout": 0.1,
+    "layer_norm_eps": 1e-05,
+    "initializer_range": 0.02,
+    "tie_embeddings": true,
+    "pad_token_id": 0
+  },
+  "mlm_config": {
+    "mask_prob": 0.15,
+    "mask_token_ratio": 0.8,
+    "random_token_ratio": 0.1,
+    "learning_rate": 0.0002,
+    "weight_decay": 0.01,
+    "adam_beta1": 0.9,
+    "adam_beta2": 0.98,
+    "adam_eps": 1e-06,
+    "warmup_ratio": 0.1,
+    "lr_schedule": "linear",
+    "grad_clip": 1.0,
+    "epochs": 1,
+    "max_steps": null,
+    "max_minutes": 150.0,
+    "max_tokens_per_batch": null,
+    "target_tokens_per_step": 131072,
+    "max_batch_size": 1024,
+    "length_group_size": 64,
+    "chunks_per_long_doc": 1,
+    "mixed_precision": "auto",
+    "val_fraction": 0.01,
+    "subset": null,
+    "eval_every": 1000,
+    "eval_batches": 200,
+    "log_every": 50,
+    "save_every": 500,
+    "num_workers": 2,
+    "seed": 42
+  },
+  "tokenizer_sha256": "979296cd44d1d9a63bbc9b9ad2ad123f0d56e1415da4d6ba2cb97eddf6b32f55",
+  "data_meta": {
+    "input": "/Users/matthieujault/Desktop/mini-language-model-main/data/processed/corpus_clean.csv",
+    "text_column": "text",
+    "tokenizer": "/Users/matthieujault/Desktop/mini-language-model-main/tokenizer/tokenizer.json",
+    "tokenizer_sha256": "979296cd44d1d9a63bbc9b9ad2ad123f0d56e1415da4d6ba2cb97eddf6b32f55",
+    "vocab_size": 16000,
+    "val_fraction": 0.01,
+    "seed": 42,
+    "split_rule": "sha1(seed:near_duplicate_key(text)) < val_fraction",
+    "train": {
+      "documents": 694099,
+      "tokens": 79630679,
+      "median_tokens": 71.0,
+      "p90_tokens": 302.0,
+      "max_tokens": 662,
+      "share_over_254_tokens": 0.1394
+    },
+    "val": {
+      "documents": 7153,
+      "tokens": 796756,
+      "median_tokens": 68.0,
+      "p90_tokens": 299.0,
+      "max_tokens": 515,
+      "share_over_254_tokens": 0.1342
+    }
+  },
+  "hardware": {
+    "device": "mps",
+    "python": "3.14.10",
+    "torch": "2.15.0",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "cpu_count": 8
+  }
+}

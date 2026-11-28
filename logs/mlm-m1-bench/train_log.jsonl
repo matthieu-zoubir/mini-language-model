@@ -1,0 +1,1 @@
+{"event": "eval", "step": 29, "epoch": 1, "val_loss": 9.333905264937421, "val_ppl": 11315.234300657406, "val_acc": 0.01955672692201182, "val_masked_tokens": 104721}

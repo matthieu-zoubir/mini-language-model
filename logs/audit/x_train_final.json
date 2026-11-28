@@ -1,0 +1,56 @@
+{
+  "input": "/Users/matthieujault/Desktop/mini-language-model-main/data/raw/x_train_final.csv",
+  "text_column": "clean_text",
+  "rows": 869896,
+  "missing_texts": 0,
+  "blank_texts": 0,
+  "exact_duplicates": 168644,
+  "duplicates_kept": false,
+  "retained": 701252,
+  "words": {
+    "mean": 86.8,
+    "median": 55.0,
+    "p90": 227.0,
+    "p99": 357.0,
+    "max": 439
+  },
+  "characters": {
+    "mean": 516.6,
+    "median": 325.0,
+    "p90": 1359.0,
+    "p99": 2120.0,
+    "max": 2725
+  },
+  "dominant_script_share": {
+    "latin": 0.9999,
+    "none": 0.0001
+  },
+  "texts_with_emoji_share": 0.0,
+  "groups": {
+    "assemblee": {
+      "rows": 217474,
+      "retained": 162138,
+      "duplicates": 55336,
+      "median_words": 31.0
+    },
+    "senat": {
+      "rows": 217474,
+      "retained": 137103,
+      "duplicates": 80371,
+      "median_words": 48.0
+    },
+    "uk_commons": {
+      "rows": 217474,
+      "retained": 208885,
+      "duplicates": 8589,
+      "median_words": 71.0
+    },
+    "us_congress": {
+      "rows": 217474,
+      "retained": 193126,
+      "duplicates": 24348,
+      "median_words": 50.0
+    }
+  },
+  "output": "/Users/matthieujault/Desktop/mini-language-model-main/data/processed/corpus_clean.csv"
+}
