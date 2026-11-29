@@ -1,0 +1,456 @@
+<!doctype html>
+<!-- The present code is developed during a contest called « HI!CKATHON » organized at the request of HEC Paris
+     and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center. License: GNU LGPL v3. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do emotional trends move the same way across countries? · Hi!ckathon #7 · Group 36</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root { --night:#0b1640; --night2:#14235e; --pink:#e6005c; --pink2:#ff4f8f; --ink:#0f1a3d; --muted:#5f6787;
+          --bg:#f5f6fb; --card:#fff; --rule:#e3e6f0; --ok:#1f9d6b;
+          --head:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.7 var(--body); -webkit-font-smoothing:antialiased; }
+  .col { max-width:920px; margin:0 auto; padding:0 24px; }
+  #progress { position:fixed; top:0; left:0; height:3px; width:0; background:linear-gradient(90deg,var(--pink),var(--pink2)); z-index:50; }
+
+  /* ---------- hero ---------- */
+  .hero { position:relative; overflow:hidden; background:radial-gradient(1200px 600px at 80% -10%, #22348a 0%, transparent 60%), var(--night);
+          color:#fff; padding:0 0 46px; }
+  .hero svg.lines { position:absolute; inset:0; width:100%; height:100%; opacity:.55; pointer-events:none; }
+  .hero svg.lines path { fill:none; stroke-width:1.2; stroke-dasharray:1400; stroke-dashoffset:1400; animation:draw 6s ease-out forwards, drift 18s ease-in-out infinite alternate; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  @keyframes drift { from { transform:translateY(0); } to { transform:translateY(-26px); } }
+  .masthead { position:relative; display:flex; justify-content:space-between; max-width:1120px; margin:0 auto; padding:18px 24px;
+              font:600 12px var(--body); letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.75); }
+  .brand { font:700 16px var(--head); letter-spacing:0; text-transform:none; color:#fff; }
+  .brand b { color:var(--pink2); }
+  .hero-inner { position:relative; text-align:center; max-width:980px; margin:0 auto; padding:56px 24px 0; }
+  .eyebrow { display:inline-block; font:600 12px var(--body); letter-spacing:.18em; text-transform:uppercase; color:var(--pink2);
+             border:1px solid rgba(255,79,143,.45); border-radius:999px; padding:6px 14px; }
+  h1 { font:700 clamp(34px,5.4vw,64px)/1.06 var(--head); letter-spacing:-.02em; margin:.5em 0 .4em; }
+  h1 .w { display:inline-block; opacity:0; transform:translateY(22px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  h1 .hl { color:var(--pink2); }
+  @keyframes rise { to { opacity:1; transform:none; } }
+  .subtitle { font-size:19px; color:rgba(255,255,255,.78); max-width:700px; margin:0 auto; opacity:0; animation:rise 1s .9s forwards; }
+  .tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:30px 0 0; }
+  .tabs button { font:500 14px var(--body); padding:9px 16px; border-radius:999px; cursor:pointer; transition:all .25s; }
+  .hero .tabs button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.3); }
+  .hero .tabs button:hover { border-color:#fff; }
+  .tabs button.on { color:#fff !important; border-color:transparent !important; box-shadow:0 6px 20px rgba(0,0,0,.25); transform:translateY(-1px); }
+  .hero-chart { width:100%; max-width:620px; height:460px; margin:6px auto 0; }
+  .hero-text { color:rgba(255,255,255,.82); font-size:15px; max-width:640px; margin:0 auto; min-height:48px; transition:opacity .3s; }
+  .hero-text b { color:#fff; }
+  .keyfig { display:flex; justify-content:center; align-items:flex-start; gap:56px; flex-wrap:wrap; margin:34px auto 0; text-align:center; }
+  .keyfig > div { min-width:130px; text-align:center; }
+  .keyfig b { display:block; font:700 38px/1 var(--head); color:#fff; }
+  .keyfig span { display:block; margin-top:8px; font-size:12px; color:rgba(255,255,255,.6); text-transform:uppercase; letter-spacing:.1em; }
+
+  /* ---------- body ---------- */
+  section { padding:84px 0 30px; }
+  .snum { font:700 15px var(--head); color:var(--pink); letter-spacing:.12em; }
+  h2 { font:700 clamp(28px,3.6vw,40px)/1.15 var(--head); letter-spacing:-.015em; margin:.2em 0 .45em; }
+  h3 { font:700 22px/1.3 var(--head); margin:46px 0 8px; }
+  p { margin:0 0 1em; }
+  .lead { font-size:20px; color:#2a3358; }
+  .card { background:var(--card); border:1px solid var(--rule); border-radius:16px; padding:20px 22px 14px; margin:18px 0 8px;
+          box-shadow:0 1px 2px rgba(15,26,61,.04), 0 12px 30px rgba(15,26,61,.05); transition:transform .3s, box-shadow .3s; }
+  .card:hover { transform:translateY(-2px); box-shadow:0 1px 2px rgba(15,26,61,.05), 0 18px 40px rgba(15,26,61,.09); }
+  .plot { width:100%; height:420px; transition:opacity .25s; }
+  .caption { font-size:14px; line-height:1.55; color:var(--muted); margin:8px 0 0; }
+  .caption b { color:var(--ink); }
+  select { font:500 14px var(--body); padding:7px 12px; border:1px solid var(--rule); border-radius:999px; background:#fff; color:var(--ink); }
+  .controls { font-size:14px; color:var(--muted); display:flex; gap:10px; align-items:center; }
+  .card .tabs { margin:4px 0 0; }
+  .card .tabs button { background:#fff; color:var(--ink); border:1px solid var(--rule); }
+  .card .tabs button:hover { border-color:var(--ink); }
+  .verdict { text-align:center; margin:14px 0 0; color:var(--muted); font-size:15px; }
+  .verdict b { display:block; font:700 46px/1 var(--head); color:var(--ok); }
+
+  .funnel { display:grid; grid-template-columns:1.3fr auto 1fr auto .8fr; gap:16px; align-items:stretch; margin:22px 0 10px; }
+  .stage { background:#fff; border:1px solid var(--rule); border-radius:16px; padding:16px; }
+  .stage h4 { margin:0 0 10px; font:600 12px var(--body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .arrow { align-self:center; font:700 26px var(--head); color:var(--pink); }
+  .chip { display:inline-block; font-size:13px; padding:3px 10px; margin:3px 2px; border-radius:999px; background:#eef0f7; color:#4a5275;
+          opacity:0; transform:scale(.85); transition:opacity .4s, transform .4s, background .5s, color .5s; }
+  .chip.in { opacity:1; transform:none; }
+  .chip.drop { opacity:.3; text-decoration:line-through; }
+  .chip.keep { background:var(--night); color:#fff; }
+  .chip.neutral { background:#fff; border:1px dashed #9aa1bd; }
+  .stage .big { font:700 42px/1 var(--head); color:var(--pink); margin-top:6px; }
+
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:18px 0; }
+  .use { background:#fff; border:1px solid var(--rule); border-radius:16px; padding:22px; position:relative; overflow:hidden; }
+  .use::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--pink); }
+  .use h4 { font:700 19px var(--head); margin:0 0 6px; }
+  .quote { font:700 clamp(26px,3.4vw,38px)/1.2 var(--head); color:var(--night); margin:10px 0 18px; }
+  .quote span { color:var(--pink); }
+  .small { font-size:14px; line-height:1.65; color:var(--muted); }
+  code { font-size:13px; background:#eef0f7; padding:1px 6px; border-radius:5px; }
+  footer { margin-top:70px; background:var(--night); color:rgba(255,255,255,.65); padding:34px 0 46px; font-size:13px; line-height:1.7; }
+  footer b { color:#fff; }
+
+  .reveal { opacity:0; transform:translateY(28px); transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, h1 .w, .subtitle { animation:none !important; transition:none !important; opacity:1 !important; transform:none !important; }
+    .hero svg.lines path { stroke-dashoffset:0; }
+  }
+  @media (max-width: 780px) {
+    .funnel { grid-template-columns:1fr; } .arrow { transform:rotate(90deg); justify-self:center; }
+    .two { grid-template-columns:1fr; } .keyfig { gap:26px; } .hero-chart { height:380px; }
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <svg class="lines" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-50 620 C 300 520, 520 760, 820 600 S 1300 420, 1500 520" stroke="#e6005c"/>
+    <path d="M-50 660 C 320 560, 540 800, 840 640 S 1320 460, 1500 560" stroke="#ff4f8f" opacity=".7"/>
+    <path d="M-50 700 C 340 600, 560 840, 860 680 S 1340 500, 1500 600" stroke="#5b7cff" opacity=".6"/>
+    <path d="M-50 240 C 260 140, 600 360, 900 220 S 1260 60, 1500 160" stroke="#5b7cff" opacity=".35"/>
+    <path d="M-50 280 C 280 180, 620 400, 920 260 S 1280 100, 1500 200" stroke="#e6005c" opacity=".3"/>
+  </svg>
+  <div class="masthead"><span class="brand">Hi<b>!</b> PARIS · Hi!ckathon #7</span><span>AI &amp; Democracy · Group 36 · Task 2</span></div>
+  <div class="hero-inner">
+    <span class="eyebrow">Parliamentary speeches · 1988–2026</span>
+    <h1 id="title">Do emotional trends move the <span class="hl">same way</span> across countries?</h1>
+    <p class="subtitle">We tracked eight emotions in the French, British and Italian parliaments to see whether they
+      evolve together, or whether each country keeps its own political culture.</p>
+    <div class="tabs" id="heroTabs"></div>
+    <div id="hero" class="hero-chart"></div>
+    <p class="hero-text" id="heroText"></p>
+    <div class="keyfig">
+      <div><b data-count="n">0</b><span>speeches scored</span></div>
+      <div><b data-count="4">0</b><span>chambers</span></div>
+      <div><b data-count="3">0</b><span>countries</span></div>
+      <div><b data-count="8">0</b><span>emotions + neutral</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PART 1 ============ -->
+<section><div class="col">
+  <div class="snum reveal">01</div>
+  <h2 class="reveal">How we chose the emotions</h2>
+  <p class="lead reveal">We did not impose our own list. We let the speeches tell us which emotions matter.</p>
+  <p class="reveal">We gave samples of speeches from different decades to a multilingual model and asked it to score 19
+  candidate emotions, plus three neutral labels for purely procedural content. We kept the eight emotions that score
+  highest on average. Then we scaled up: 300 speeches per year and per parliament. We follow <b>relative shifts</b>
+  rather than raw levels, so that differences of language or style do not fool us.</p>
+
+  <div class="funnel reveal" id="funnel">
+    <div class="stage"><h4>19 candidates</h4><div id="cands"></div></div>
+    <div class="arrow">→</div>
+    <div class="stage"><h4>8 retained + neutral</h4><div id="kept"></div></div>
+    <div class="arrow">→</div>
+    <div class="stage"><h4>Scaled up</h4><div class="big" id="f-n">0</div>
+      <p class="small" style="margin-top:8px">speeches · 300 per year and parliament</p></div>
+  </div>
+
+  <div class="card reveal">
+    <div id="emoChart" class="plot" style="height:360px"></div>
+    <p class="caption"><b>Figure 1. The eight retained emotions, average score over all speeches.</b> The dashed line is
+    what a model choosing at random would give (1 label in 22). Seven of the eight are above it; gratitude stays just
+    below. On average <span id="neutralPct">–</span> of each speech is neutral or procedural.</p>
+  </div>
+</div></section>
+
+<!-- ============ PART 2 ============ -->
+<section><div class="col">
+  <div class="snum reveal">02</div>
+  <h2 class="reveal">The trends</h2>
+  <p class="lead reveal">Do parliaments move together? Yes, as long as you look at the same years.</p>
+
+  <h3 class="reveal">At first glance: an optical illusion</h3>
+  <p class="reveal">Put all our archives side by side and the countries seem to go in different directions. But each
+  country is observed in a different era: the UK until 2006, Italy from 2006 to 2014, France from 2007 to 2024.</p>
+  <div class="card reveal">
+    <div class="controls">Emotion <select id="trendEmo"></select></div>
+    <div id="trendChart" class="plot"></div>
+    <p class="caption"><b>Figure 2. Each country's position relative to the overall average (z), year by year.</b>
+    Shaded bands: 95 % confidence intervals. The three countries hardly share any year.</p>
+  </div>
+
+  <h3 class="reveal">Same years, same direction</h3>
+  <p class="reveal">Line the chambers up on the years they share and they move almost hand in hand. Pick a pair: each
+  emotion gets two bars, up if it rose over the period, down if it fell. Green: both chambers moved the same way.</p>
+  <div class="card reveal">
+    <div class="tabs" id="pairTabs"></div>
+    <div class="verdict" id="pairVerdict"></div>
+    <div id="agreeChart" class="plot" style="height:380px"></div>
+    <p class="caption"><b>Figure 3. Direction of change over the years two chambers share</b> (each emotion scaled to
+    its strongest move). Short periods are noisy: over 2007–2014 alone, even the two French chambers agree on only 4
+    of 9.</p>
+  </div>
+
+  <h3 class="reveal">Yet every parliament keeps its own culture</h3>
+  <div class="card reveal">
+    <div id="distChart" class="plot" style="height:330px"></div>
+    <p class="caption"><b>Figure 4. How different two chambers' emotional mixes are</b>, measured against the gap
+    between the two French chambers (1×). Any other pair is at least <span id="ratio">–</span> times more different.
+    All differences exceed sampling noise (permutation test).</p>
+  </div>
+</div></section>
+
+<!-- ============ PART 3 ============ -->
+<section><div class="col">
+  <div class="snum reveal">03</div>
+  <h2 class="reveal">What it means: interpretation and real-world use</h2>
+  <p class="quote reveal">Shocks are <span>global</span>. Emotional responses are <span>national</span>.</p>
+  <p class="reveal">A global shock does not trigger the same emotional break everywhere at once. It filters through
+  local politics. In 2008, Italy's trust rose while France's fell; Italy's trust then dropped sharply in 2013–2014.
+  Emotional change in a parliament is slow, and it is shaped at home.</p>
+  <div class="card reveal">
+    <div id="crisisChart" class="plot" style="height:360px"></div>
+    <p class="caption"><b>Figure 5. Trust in France and Italy around the 2008 financial crisis</b> (z relative to the
+    overall average; bands: 95 % confidence intervals).</p>
+  </div>
+
+  <h3 class="reveal">Who can use this</h3>
+  <div class="two">
+    <div class="use reveal"><h4>Parliamentary services</h4>Follow the emotional register of your own chamber over time,
+      and compare it with neighbouring parliaments over the same years only. Read slow trends, not single sessions.</div>
+    <div class="use reveal"><h4>Citizens and civic education</h4>See how your parliament debates next to its
+      neighbours. Two rules: never confuse a short-term headline with a long-term trend, and never compare countries
+      across different eras.</div>
+  </div>
+  <p class="reveal"><b>Next step.</b> Separate majority from opposition, to see who drives these emotions.</p>
+
+  <h3 class="reveal">Method and limits</h3>
+  <p class="small reveal">Up to 300 speeches drawn at random per chamber and year from the organisers' files (French
+  Assemblée nationale and Sénat, UK House of Commons, Italian Camera dei deputati), texts cut at 1,200 characters.
+  Zero-shot scoring with the pre-trained multilingual NLI model <code>mDeBERTa-v3-base-xnli-multilingual-nli</code>
+  (“The speaker expresses …”); a second scoring mode as robustness check (same dominant label for 63 % of speeches).
+  Trends use z, the distance to the overall average. No human labels; “respect” and “gratitude” partly capture
+  politeness formulas; the US Congress is not covered. Results describe institutions, never individual speakers. Code:
+  <a href="https://github.com/matthieu-zoubir/mini-language-model">github.com/matthieu-zoubir/mini-language-model</a>.</p>
+</div></section>
+
+<footer><div class="col">
+  <b>Group 36</b> · Hi!ckathon #7 · Hi! PARIS (HEC Paris · Institut Polytechnique de Paris) · 29 November 2026.<br>
+  The present code is developed during a contest called « HI!CKATHON » organized at the request of HEC Paris and
+  Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center. License: GNU LGPL v3.
+</div></footer>
+
+<script>
+const D = /*__DATA__*/null;
+const S = D.summary;
+const CH = ["assemblee", "senat", "uk_commons", "italia"];
+const CO = ["France", "Royaume-Uni", "Italie"];
+const LABEL = { assemblee: "Assemblée nationale (FR)", senat: "Sénat (FR)", uk_commons: "House of Commons (UK)",
+  italia: "Camera dei deputati (IT)", France: "France", "Royaume-Uni": "United Kingdom", Italie: "Italy" };
+const SHORT = { assemblee: "Assemblée", senat: "Sénat", uk_commons: "Commons", italia: "Camera" };
+const COLOR = { assemblee: "#2f5bff", senat: "#7fa3ff", uk_commons: "#e6005c", italia: "#ff9f1c",
+  France: "#2f5bff", "Royaume-Uni": "#e6005c", Italie: "#ff9f1c" };
+const EMO = ["trust", "respect", "hope", "disappointment", "gratitude", "surprise", "anticipation", "irony"];
+const CANDIDATES = ["anger", "fear", "joy", "sadness", "disgust", "surprise", "trust", "anticipation", "pride", "hope",
+  "gratitude", "contempt", "compassion", "shame", "disappointment", "frustration", "enthusiasm", "respect", "irony"];
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const FONT = { family: "Inter, system-ui, sans-serif", size: 13, color: "#0f1a3d" };
+const BASE = { font: FONT, paper_bgcolor: "#fff", plot_bgcolor: "#fff", margin: { l: 60, r: 20, t: 20, b: 50 },
+  hoverlabel: { font: { family: "Inter, sans-serif" }, bordercolor: "#0b1640" },
+  xaxis: { gridcolor: "#eef0f7" }, yaxis: { gridcolor: "#eef0f7" } };
+const CFG = { displayModeBar: false, responsive: true };
+const ANIM = d => REDUCED ? {} : { transition: { duration: d, easing: "cubic-in-out" } };
+
+/* ---------- motion helpers ---------- */
+function onVisible(el, fn, threshold = 0.25) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { fn(); io.disconnect(); } }), { threshold });
+  io.observe(el);
+}
+function countUp(el, target, ms = 1600) {
+  if (REDUCED) { el.textContent = target.toLocaleString("en-US"); return; }
+  const t0 = performance.now();
+  const f = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 4);
+    el.textContent = Math.round(target * e).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+document.querySelectorAll(".reveal").forEach(el => onVisible(el, () => el.classList.add("in"), 0.12));
+addEventListener("scroll", () => {
+  const h = document.documentElement, p = h.scrollTop / (h.scrollHeight - h.clientHeight);
+  document.getElementById("progress").style.width = (100 * p) + "%";
+}, { passive: true });
+(() => {   // title: word-by-word rise
+  const t = document.getElementById("title"); let k = 0;
+  const wrap = n => n.textContent.split(/(\s+)/).map(w => w.trim() ? `<span class="w" style="animation-delay:${0.08 * k++}s">${w}</span>` : w).join("");
+  t.innerHTML = [...t.childNodes].map(n => n.nodeType === 3 ? wrap(n) : `<span class="hl">${wrap(n)}</span>`).join("");
+})();
+
+/* ---------- hero: one fingerprint at a time ---------- */
+const AVG = Object.fromEntries(EMO.map(e => [e, CH.reduce((a, c) => a + S.chambers[c].share[e], 0) / CH.length]));
+const maxR = Math.max(...CH.flatMap(c => EMO.map(e => S.chambers[c].share[e]))) * 1.1;
+function hero(c) {
+  const th = EMO.map(cap).concat(cap(EMO[0])), close = o => EMO.map(e => o[e]).concat(o[EMO[0]]);
+  Plotly.react("hero", [
+    { type: "scatterpolar", r: close(AVG), theta: th, name: "Average of the four chambers",
+      line: { color: "rgba(255,255,255,.55)", dash: "dot", width: 2 }, hovertemplate: "Average · %{theta}: %{r:.1%}<extra></extra>" },
+    { type: "scatterpolar", r: close(S.chambers[c].share), theta: th, name: LABEL[c], fill: "toself",
+      fillcolor: rgba(COLOR[c], 0.35), line: { color: COLOR[c], width: 3, shape: "spline" }, marker: { size: 6, color: COLOR[c] },
+      hovertemplate: `<b>${LABEL[c]}</b> · %{theta}: %{r:.1%}<extra></extra>` }],
+    { ...BASE, ...ANIM(700), font: { ...FONT, color: "#fff", size: 13 }, paper_bgcolor: "rgba(0,0,0,0)", margin: { l: 60, r: 60, t: 20, b: 30 },
+      legend: { orientation: "h", y: -0.04, x: 0.5, xanchor: "center", font: { color: "rgba(255,255,255,.8)" } },
+      polar: { bgcolor: "rgba(0,0,0,0)", angularaxis: { gridcolor: "rgba(255,255,255,.14)", linecolor: "rgba(255,255,255,.25)" },
+        radialaxis: { tickformat: ".0%", angle: 90, range: [0, maxR], gridcolor: "rgba(255,255,255,.14)", tickfont: { size: 10, color: "rgba(255,255,255,.6)" } } } }, CFG);
+  const d = EMO.map(e => [e, 100 * (S.chambers[c].share[e] - AVG[e])]).sort((x, y) => y[1] - x[1]);
+  const txt = document.getElementById("heroText");
+  txt.style.opacity = 0;
+  setTimeout(() => { txt.innerHTML = `<b>${LABEL[c]}</b> · ${S.chambers[c].years.join("–")} — more <b>${d[0][0]}</b> and
+    <b>${d[1][0]}</b> than the average chamber, less <b>${d[7][0]}</b>.`; txt.style.opacity = 1; }, 180);
+  document.querySelectorAll("#heroTabs button").forEach(b => {
+    const on = b.dataset.c === c; b.classList.toggle("on", on); b.style.background = on ? COLOR[c] : "transparent"; });
+}
+document.getElementById("heroTabs").innerHTML = CH.map(c => `<button data-c="${c}">${LABEL[c]}</button>`).join("");
+document.querySelectorAll("#heroTabs button").forEach(b => b.onclick = () => hero(b.dataset.c));
+document.querySelectorAll("[data-count]").forEach(el => {
+  const v = el.dataset.count === "n" ? S.n : +el.dataset.count;
+  setTimeout(() => countUp(el, v, el.dataset.count === "n" ? 2000 : 900), 900);
+});
+
+/* ---------- part 1: funnel + emotions vs chance ---------- */
+document.getElementById("cands").innerHTML = CANDIDATES.map(e => `<span class="chip" data-e="${e}">${e}</span>`).join("");
+document.getElementById("kept").innerHTML = EMO.map(e => `<span class="chip keep">${e}</span>`).join("") +
+  `<span class="chip neutral">neutral / procedural</span>`;
+onVisible(document.getElementById("funnel"), () => {
+  const c1 = [...document.querySelectorAll("#cands .chip")], c2 = [...document.querySelectorAll("#kept .chip")];
+  c1.forEach((c, i) => setTimeout(() => c.classList.add("in"), 45 * i));
+  setTimeout(() => c1.forEach((c, i) => setTimeout(() => {
+    if (EMO.includes(c.dataset.e)) c.classList.add("keep"); else c.classList.add("drop"); }, 40 * i)), 45 * c1.length + 300);
+  setTimeout(() => c2.forEach((c, i) => setTimeout(() => c.classList.add("in"), 90 * i)), 45 * c1.length + 1100);
+  setTimeout(() => countUp(document.getElementById("f-n"), S.n, 1500), 45 * c1.length + 1500);
+}, 0.35);
+onVisible(document.getElementById("emoChart"), () => {
+  const order = [...EMO].sort((a, b) => S.raw[b] - S.raw[a]);
+  const lay = { ...BASE, yaxis: { ...BASE.yaxis, range: [0, 0.1], title: "Average score" },
+    shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: S.chance, y1: S.chance, line: { dash: "dash", color: "#e6005c", width: 2 } }],
+    annotations: [{ xref: "paper", x: 1, y: S.chance, text: "random choice", showarrow: false, yshift: 11, xanchor: "right", font: { color: "#e6005c", size: 12 } }] };
+  const bar = y => [{ type: "bar", x: order.map(cap), y, marker: { color: order.map(e => S.raw[e] > S.chance ? "#0b1640" : "#c3c8db"), cornerradius: 6 },
+    hovertemplate: "%{x}: %{y:.3f}<extra></extra>" }];
+  Plotly.newPlot("emoChart", bar(order.map(() => 0)), lay, CFG)
+    .then(() => Plotly.react("emoChart", bar(order.map(e => S.raw[e])), { ...lay, ...ANIM(1100) }, CFG));
+});
+document.getElementById("neutralPct").textContent = (100 * S.p_neutral).toFixed(0) + " %";
+
+/* ---------- part 2: trends by country ---------- */
+function bands(series, groups, key, range) {
+  const out = [];
+  for (const g of groups) {
+    const d = series[g]; if (!d) continue;
+    const idx = d.year.map((y, i) => i).filter(i => !range || (d.year[i] >= range[0] && d.year[i] <= range[1]));
+    const x = idx.map(i => +d.year[i]), y = idx.map(i => d[key][i]), se = idx.map(i => d[key + "_se"][i]);
+    out.push({ type: "scatter", mode: "lines", x, y: y.map((v, i) => v + 1.96 * se[i]), line: { width: 0 }, hoverinfo: "skip", showlegend: false });
+    out.push({ type: "scatter", mode: "lines", x, y: y.map((v, i) => v - 1.96 * se[i]), line: { width: 0 }, fill: "tonexty",
+      fillcolor: rgba(COLOR[g], 0.13), hoverinfo: "skip", showlegend: false });
+    out.push({ type: "scatter", mode: "lines+markers", x, y, name: LABEL[g], line: { color: COLOR[g], width: 3 },
+      marker: { size: 7, color: COLOR[g], line: { color: "#fff", width: 1.5 } },
+      hovertemplate: `<b>${LABEL[g]}</b> %{x}: %{y:+.2f}<extra></extra>` });
+  }
+  return out;
+}
+const trendSel = document.getElementById("trendEmo");
+EMO.forEach(e => trendSel.add(new Option(cap(e), e)));
+function trend() {
+  Plotly.react("trendChart", bands(D.country, CO, "z_" + trendSel.value),
+    { ...BASE, legend: { orientation: "h", y: 1.12 }, xaxis: { ...BASE.xaxis, type: "linear", range: [1987, 2025], dtick: 5 },
+      yaxis: { ...BASE.yaxis, title: `${cap(trendSel.value)} (z)`, zeroline: true, zerolinecolor: "#9aa1bd" } }, CFG);
+}
+trendSel.onchange = trend;
+onVisible(document.getElementById("trendChart"), trend);
+
+/* ---------- part 2: same years, same direction ---------- */
+const DIMS = [["p_neutral", "Neutral"]].concat(EMO.map(e => ["z_" + e, cap(e)]));
+function slope(c, key, y0, y1) {
+  const d = D.chamber[c], pts = d.year.map((y, i) => [y, d[key][i]]).filter(p => p[0] >= y0 && p[0] <= y1);
+  const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length, my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  return pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+}
+const PAIRS = [["assemblee", "senat", 2007, 2024], ["uk_commons", "senat", 1996, 2006],
+  ["italia", "assemblee", 2007, 2014], ["italia", "senat", 2007, 2014]];
+let pairDrawn = false, verdictTimer = null;
+function agreeChart(k) {
+  const [a, b, y0, y1] = PAIRS[k];
+  const sa = DIMS.map(([key]) => slope(a, key, y0, y1)), sb = DIMS.map(([key]) => slope(b, key, y0, y1));
+  const scale = sa.map((v, i) => Math.max(Math.abs(v), Math.abs(sb[i])) || 1);
+  const ok = sa.map((v, i) => Math.sign(v) === Math.sign(sb[i])), n = ok.filter(Boolean).length;
+  const x = DIMS.map(d => d[1]);
+  const bg = ok.map((o, i) => ({ type: "rect", xref: "x", yref: "paper", x0: i - 0.5, x1: i + 0.5, y0: 0, y1: 1,
+    fillcolor: o ? "rgba(31,157,107,0.10)" : "rgba(230,0,92,0.07)", line: { width: 0 }, layer: "below" }));
+  const traces = (za, zb) => [
+    { type: "bar", x, y: za, name: LABEL[a], marker: { color: COLOR[a], cornerradius: 4 }, hovertemplate: `<b>${LABEL[a]}</b> · %{x}: %{y:+.2f}<extra></extra>` },
+    { type: "bar", x, y: zb, name: LABEL[b], marker: { color: COLOR[b], cornerradius: 4 }, hovertemplate: `<b>${LABEL[b]}</b> · %{x}: %{y:+.2f}<extra></extra>` }];
+  const lay = { ...BASE, barmode: "group", bargap: 0.28, shapes: bg, legend: { orientation: "h", y: 1.14 },
+    xaxis: { type: "category", range: [-0.5, DIMS.length - 0.5], fixedrange: true },
+    yaxis: { ...BASE.yaxis, range: [-1.15, 1.15], zeroline: true, zerolinewidth: 2, zerolinecolor: "#0b1640",
+      tickvals: [-1, 0, 1], ticktext: ["▼ fell", "", "▲ rose"] } };
+  const real = traces(sa.map((v, i) => v / scale[i]), sb.map((v, i) => v / scale[i]));
+  const el = document.getElementById("agreeChart");
+  if (!pairDrawn) { pairDrawn = true; Plotly.newPlot(el, traces(x.map(() => 0), x.map(() => 0)), lay, CFG)
+      .then(() => Plotly.animate(el, { data: real }, { transition: { duration: REDUCED ? 0 : 900, easing: "cubic-out" }, frame: { duration: REDUCED ? 0 : 900 } })); }
+  else { el.style.opacity = 0.25; setTimeout(() => { Plotly.react(el, real, lay, CFG); el.style.opacity = 1; }, 160); }
+  const v = document.getElementById("pairVerdict");
+  v.innerHTML = `<b data-v>0/9</b>emotions moved the same way, ${y0}–${y1}`;
+  const bEl = v.querySelector("b");
+  bEl.style.color = n >= 7 ? "#1f9d6b" : n >= 5 ? "#ff9f1c" : "#e6005c";
+  clearInterval(verdictTimer);
+  if (REDUCED) bEl.textContent = `${n}/9`;
+  else { let i = 0; verdictTimer = setInterval(() => { bEl.textContent = `${i}/9`; if (i++ >= n) clearInterval(verdictTimer); }, 70); }
+  document.querySelectorAll("#pairTabs button").forEach((t, i) => { t.classList.toggle("on", i === k); t.style.background = i === k ? "#0b1640" : "#fff"; });
+}
+document.getElementById("pairTabs").innerHTML = PAIRS.map(([a, b, y0, y1], i) => `<button data-k="${i}">${SHORT[a]} vs ${SHORT[b]} · ${y0}–${y1}</button>`).join("");
+document.querySelectorAll("#pairTabs button").forEach(t => t.onclick = () => agreeChart(+t.dataset.k));
+onVisible(document.getElementById("agreeChart"), () => agreeChart(0));
+
+/* ---------- part 2: distance between profiles ---------- */
+onVisible(document.getElementById("distChart"), () => {
+  const prof = c => { const v = EMO.map(e => S.chambers[c].share[e]), t = v.reduce((a, b) => a + b, 0); return v.map(x => x / t); };
+  const rows = [];
+  for (let i = 0; i < CH.length; i++) for (let j = i + 1; j < CH.length; j++) {
+    const a = prof(CH[i]), b = prof(CH[j]);
+    rows.push([CH[i], CH[j], Math.sqrt(a.reduce((s, v, k) => s + (v - b[k]) ** 2, 0))]);
+  }
+  rows.sort((x, y) => x[2] - y[2]);
+  const fr = rows.find(r => r[0] === "assemblee" && r[1] === "senat")[2];
+  const ratio = rows.map(r => r[2] / fr);
+  document.getElementById("ratio").textContent = Math.min(...ratio.filter(v => v > 1.001)).toFixed(1);
+  const names = rows.map(r => `${SHORT[r[0]]} · ${SHORT[r[1]]}   `);
+  const tr = xs => [{ type: "bar", orientation: "h", y: names, x: xs, cliponaxis: false,
+    marker: { color: rows.map(r => r[2] === fr ? "#e6005c" : "#0b1640"), opacity: 0.9, cornerradius: 6 },
+    text: ratio.map((v, i) => i === 0 ? "1×  (reference)" : `${v.toFixed(1)}× more different`),
+    textposition: "outside", textfont: { size: 13, color: "#0f1a3d" }, hoverinfo: "skip" }];
+  const lay = { ...BASE, margin: { l: 170, r: 30, t: 10, b: 20 }, bargap: 0.35,
+    yaxis: { autorange: "reversed", tickfont: { size: 14 } },
+    xaxis: { visible: false, range: [0, Math.max(...ratio) * 1.45] } };
+  const el = document.getElementById("distChart");
+  Plotly.newPlot(el, tr(ratio.map(() => 0)), lay, CFG)
+    .then(() => Plotly.animate(el, { data: tr(ratio) }, { transition: { duration: REDUCED ? 0 : 1000, easing: "cubic-out" }, frame: { duration: REDUCED ? 0 : 1000 } }));
+});
+
+/* ---------- part 3: France vs Italy around 2008 ---------- */
+onVisible(document.getElementById("crisisChart"), () => {
+  const traces = bands(D.country, ["France", "Italie"], "z_trust", [2006, 2014]);
+  Plotly.newPlot("crisisChart", traces,
+    { ...BASE, showlegend: false, margin: { l: 60, r: 90, t: 30, b: 45 },
+      xaxis: { ...BASE.xaxis, type: "linear", range: [2005.6, 2014.4], dtick: 1, tickfont: { size: 13 } },
+      yaxis: { ...BASE.yaxis, title: "Trust (z)", zeroline: true, zerolinecolor: "#9aa1bd" },
+      shapes: [{ type: "rect", x0: 2007.6, x1: 2008.4, yref: "paper", y0: 0, y1: 1, fillcolor: "rgba(230,0,92,0.08)", line: { width: 0 } }],
+      annotations: [
+        { x: 2008, yref: "paper", y: 1.06, text: "<b>2008 crisis</b>", showarrow: false, font: { color: "#e6005c", size: 13 } },
+        { x: 2014, y: D.country["Italie"].z_trust[D.country["Italie"].year.indexOf(2014)], text: "<b>Italy</b>", showarrow: false,
+          xanchor: "left", xshift: 10, font: { color: COLOR["Italie"], size: 14 } },
+        { x: 2014, y: D.country["France"].z_trust[D.country["France"].year.indexOf(2014)], text: "<b>France</b>", showarrow: false,
+          xanchor: "left", xshift: 10, font: { color: COLOR["France"], size: 14 } }] }, CFG);
+});
+
+hero("assemblee");
+</script>
+</body>
+</html>
