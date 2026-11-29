@@ -152,7 +152,22 @@ scripts/             audit_corpus, prepare_data, check_environment
 notebooks/           colab_training.ipynb
 tests/               tokenizer, model, masking, losses, end-to-end pipeline
 data/ checkpoints/ logs/   local only (git-ignored)
+
 ```
+## Task 2: are emotional trends the same across parliaments?
+
+Pretrained models are allowed for Task 2. Two complementary parts:
+
+1. **Emotion scores** (`top_8_emotions_finder.py`, `graphs_1_task_2.py`, `graphs_2_task_2.py`): a pretrained emotion classifier scores 300 sampled speeches per parliament and per year on 8 emotions (trust, respect, hope, disappointment, gratitude, surprise, anticipation, irony) plus neutral, then averages them per year (`agg_chambre.csv`, kept local).
+2. **Trend models** (`task2_trends/`): for each parliament × emotion, four models compete (constant, linear, piecewise linear, structural time-series model smoothed with a Kalman filter, Harvey 1989), chosen by BIC and forecast error on the last years; a change is "clear" when it exceeds the 95 % band. Figures V1 (dashboard) and V7 (trends per parliament) are those of the White Book.
+
+```bash
+python task2_trends/convert_collegue.py --agg agg_chambre.csv --kind raw --out out_series_collegue
+python task2_trends/trend_models.py --series out_series_collegue/series_collegue.csv --freq Y --min-points 8 --out out_modeles_collegue
+python task2_trends/figures_en.py --dir out_modeles_collegue --out out_figures_collegue
+```
+
+Main finding: over the years two parliaments share, they mostly move in the same emotional direction (French chambers 9/9 emotions, UK Commons and French Senate 7/9); Italy is the exception (4/9).
 
 ## License
 
