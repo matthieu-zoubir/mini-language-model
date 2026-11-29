@@ -64,7 +64,10 @@
   .plot { width:100%; height:420px; transition:opacity .25s; }
   .caption { font-size:14px; line-height:1.55; color:var(--muted); margin:8px 0 0; }
   .caption b { color:var(--ink); }
-  select { font:500 14px var(--body); padding:7px 12px; border:1px solid var(--rule); border-radius:999px; background:#fff; color:var(--ink); }
+  select { font:500 14px var(--body); padding:7px 36px 7px 14px; border:1px solid var(--rule); border-radius:999px; color:var(--ink);
+           -webkit-appearance:none; appearance:none; cursor:pointer;
+           background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230f1a3d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center; }
+  select:hover { border-color:var(--ink); }
   .controls { font-size:14px; color:var(--muted); display:flex; gap:10px; align-items:center; }
   .card .tabs { margin:4px 0 0; }
   .card .tabs button { background:#fff; color:var(--ink); border:1px solid var(--rule); }
@@ -260,7 +263,16 @@ const FONT = { family: "Inter, system-ui, sans-serif", size: 13, color: "#0f1a3d
 const BASE = { font: FONT, paper_bgcolor: "#fff", plot_bgcolor: "#fff", margin: { l: 60, r: 20, t: 20, b: 50 },
   hoverlabel: { font: { family: "Inter, sans-serif" }, bordercolor: "#0b1640" },
   xaxis: { gridcolor: "#eef0f7" }, yaxis: { gridcolor: "#eef0f7" } };
-const CFG = { displayModeBar: false, responsive: true };
+const CFG = { displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false, showAxisDragHandles: false };
+// Charts are for reading, not zooming: lock every axis and disable drag on all charts (cartesian and polar).
+const lock = l => {
+  const out = { ...l, dragmode: false, xaxis: { ...(l.xaxis || {}), fixedrange: true }, yaxis: { ...(l.yaxis || {}), fixedrange: true } };
+  if (l.polar) out.polar = { ...l.polar, dragmode: false };
+  return out;
+};
+const _newPlot = Plotly.newPlot, _react = Plotly.react;
+Plotly.newPlot = (el, d, l, c) => _newPlot(el, d, lock(l || {}), c);
+Plotly.react = (el, d, l, c) => _react(el, d, lock(l || {}), c);
 const ANIM = d => REDUCED ? {} : { transition: { duration: d, easing: "cubic-in-out" } };
 
 /* ---------- motion helpers ---------- */
@@ -271,7 +283,7 @@ function onVisible(el, fn, threshold = 0.25) {
 function countUp(el, target, ms = 1600) {
   if (REDUCED) { el.textContent = target.toLocaleString("en-US"); return; }
   const t0 = performance.now();
-  const f = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 4);
+  const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - Math.pow(1 - k, 4);
     el.textContent = Math.round(target * e).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
