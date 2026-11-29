@@ -61,7 +61,8 @@
   .card { background:var(--card); border:1px solid var(--rule); border-radius:16px; padding:20px 22px 14px; margin:18px 0 8px;
           box-shadow:0 1px 2px rgba(15,26,61,.04), 0 12px 30px rgba(15,26,61,.05); transition:transform .3s, box-shadow .3s; }
   .card:hover { transform:translateY(-2px); box-shadow:0 1px 2px rgba(15,26,61,.05), 0 18px 40px rgba(15,26,61,.09); }
-  .plot { width:100%; height:420px; transition:opacity .25s; }
+  .plot { width:100%; height:420px; transition:opacity .25s; touch-action:pan-y; }
+  .hero-chart { touch-action:pan-y; }
   .caption { font-size:14px; line-height:1.55; color:var(--muted); margin:8px 0 0; }
   .caption b { color:var(--ink); }
   select { font:500 14px var(--body); padding:7px 36px 7px 14px; border:1px solid var(--rule); border-radius:999px; color:var(--ink);
@@ -266,7 +267,8 @@ const BASE = { font: FONT, paper_bgcolor: "#fff", plot_bgcolor: "#fff", margin: 
 const CFG = { displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false, showAxisDragHandles: false };
 // Charts are for reading, not zooming: lock every axis and disable drag on all charts (cartesian and polar).
 const lock = l => {
-  const out = { ...l, dragmode: false, xaxis: { ...(l.xaxis || {}), fixedrange: true }, yaxis: { ...(l.yaxis || {}), fixedrange: true } };
+  const out = { ...l, dragmode: false, xaxis: { ...(l.xaxis || {}), fixedrange: true }, yaxis: { ...(l.yaxis || {}), fixedrange: true },
+    hoverlabel: { bgcolor: "#0b1640", bordercolor: "#e6005c", font: { family: "Inter, sans-serif", size: 13, color: "#ffffff" }, align: "left" } };
   if (l.polar) out.polar = { ...l.polar, dragmode: false };
   return out;
 };
@@ -312,7 +314,8 @@ function hero(c) {
     { ...BASE, ...ANIM(700), font: { ...FONT, color: "#fff", size: 13 }, paper_bgcolor: "rgba(0,0,0,0)", margin: { l: 60, r: 60, t: 20, b: 30 },
       legend: { orientation: "h", y: -0.04, x: 0.5, xanchor: "center", font: { color: "rgba(255,255,255,.8)" } },
       polar: { bgcolor: "rgba(0,0,0,0)", angularaxis: { gridcolor: "rgba(255,255,255,.14)", linecolor: "rgba(255,255,255,.25)" },
-        radialaxis: { tickformat: ".0%", angle: 90, range: [0, maxR], gridcolor: "rgba(255,255,255,.14)", tickfont: { size: 10, color: "rgba(255,255,255,.6)" } } } }, CFG);
+        radialaxis: { tickformat: ".0%", angle: 90, range: [0, maxR], gridcolor: "rgba(255,255,255,.14)", tickfont: { size: 10, color: "rgba(255,255,255,.6)" } } } },
+    { ...CFG, staticPlot: true });
   const d = EMO.map(e => [e, 100 * (S.chambers[c].share[e] - AVG[e])]).sort((x, y) => y[1] - x[1]);
   const txt = document.getElementById("heroText");
   txt.style.opacity = 0;
